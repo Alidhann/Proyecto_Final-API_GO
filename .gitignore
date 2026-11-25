@@ -1,0 +1,44 @@
+# --- secretos: NUNCA al repositorio ---
+.env
+.env.local
+*.pem
+*.key
+local.properties
+# --- Go ---
+/api
+/bin/
+*.exe
+*.test
+*.out
+vendor/
+# --- Node / cliente web ---
+node_modules/
+dist/
+build/
+.vite/
+npm-debug.log*
+# --- Android ---
+*.apk
+*.aab
+.gradle/
+/captures
+.cxx/
+app/build/
+.idea/
+# --- editores y sistema ---
+.vscode/
+.DS_Store
+Thumbs.db
+# --- LaTeX, si entregas reportes ---
+*.aux
+*.log
+*.out
+*.toc
+
+# Archivos de referencia temporales de la app KMP
+/DtosActuales.md
+/apimapper.md
+/endpoindsActuales.md
+/itemActual.md
+/koinActual.md
+/repositoryActual.md
