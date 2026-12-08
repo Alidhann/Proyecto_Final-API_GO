@@ -31,6 +31,11 @@ func responderError(w http.ResponseWriter, estado int, codigo, mensaje string) {
 }
 
 func responderErrorServicio(w http.ResponseWriter, err error) {
+	if errors.Is(err, domain.ErrNoEncontrado) {
+		responderError(w, http.StatusNotFound, "no_encontrado", "No se encontró la receta")
+		return
+	}
+
 	var parametro *domain.ErrParametro
 	if errors.As(err, &parametro) {
 		responderError(w, http.StatusBadRequest, "parametro_invalido", parametro.Error())

@@ -1,6 +1,11 @@
 package domain
 
-import "fmt"
+import (
+	"errors"
+	"fmt"
+)
+
+var ErrNoEncontrado = errors.New("receta no encontrada")
 
 type ErrParametro struct {
 	Parametro string
