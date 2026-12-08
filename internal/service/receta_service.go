@@ -23,6 +23,14 @@ func (s *RecetaService) Listar(ctx context.Context, filtro domain.FiltroListado)
 	return s.repo.Listar(ctx, filtro)
 }
 
+func (s *RecetaService) Obtener(ctx context.Context, id int32) (domain.Receta, error) {
+	return s.repo.Obtener(ctx, id)
+}
+
+func (s *RecetaService) ObtenerSimilares(ctx context.Context, id int32) ([]domain.RecetaResumen, error) {
+	return s.repo.ObtenerSimilares(ctx, id)
+}
+
 func (s *RecetaService) Salud(ctx context.Context) error {
 	ctx, cancel := context.WithTimeout(ctx, 2*time.Second)
 	defer cancel()

@@ -18,9 +18,14 @@ func NuevoEnrutador(servicio *service.RecetaService) http.Handler {
 	router.NotFound(func(w http.ResponseWriter, _ *http.Request) {
 		responderError(w, http.StatusNotFound, "no_encontrado", "La ruta no existe")
 	})
+	router.MethodNotAllowed(func(w http.ResponseWriter, _ *http.Request) {
+		responderError(w, http.StatusMethodNotAllowed, "metodo_no_permitido", "El método no está permitido en esta ruta")
+	})
 
 	handler := &recetasHandler{servicio: servicio}
 	router.Get("/salud", handler.salud)
 	router.Get("/api/recetas", handler.listar)
+	router.Get("/api/recetas/{id}", handler.obtener)
+	router.Get("/api/recetas/{id}/similares", handler.obtenerSimilares)
 	return router
 }

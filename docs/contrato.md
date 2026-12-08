@@ -12,7 +12,7 @@ La app Android consume tres operaciones de recetas, todas de lectura:
 2. Obtener el detalle de una receta por ID.
 3. Obtener recetas similares para una receta por ID.
 
-`GET /salud` es una comprobación técnica de la API y su conexión con PostgreSQL; no sustituye ni cuenta como uno de los tres endpoints de recetas. Las tres operaciones de recetas leen de PostgreSQL. No se incluyen endpoints de alta, edición o eliminación.
+`GET /salud` es una comprobación técnica de la API y su conexión con PostgreSQL; no sustituye ni cuenta como uno de los tres endpoints de recetas. Las tres operaciones de lectura usan PostgreSQL. No hay endpoints de escritura: las recetas se administran mediante la base de datos.
 
 ## Entidad de receta
 
@@ -121,16 +121,17 @@ Las respuestas de error usan este formato:
 ```json
 {
   "error": {
-    "codigo": "no_encontrado",
-    "mensaje": "No se encontró la receta"
+    "codigo": "parametro_invalido",
+    "mensaje": "El parámetro \"id\" debe ser un entero positivo"
   }
 }
 ```
 
-Códigos previstos: `no_encontrado`, `parametro_invalido`, `interno`.
+Códigos previstos: `no_encontrado`, `parametro_invalido`, `interno`, `metodo_no_permitido`.
 
 - Parámetros o IDs inválidos: 400 y código `parametro_invalido`.
 - Recurso inexistente: 404 y código `no_encontrado`.
+- Método no admitido en una ruta: 405 y código `metodo_no_permitido`.
 - Error inesperado o base de datos no disponible: 500 o 503 y código `interno`.
 
 Todas las respuestas incluyen `X-Request-ID` para identificar la solicitud en los registros.

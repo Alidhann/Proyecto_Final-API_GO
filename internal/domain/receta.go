@@ -3,6 +3,7 @@ package domain
 import (
 	"math"
 	"strings"
+	"time"
 	"unicode/utf8"
 )
 
@@ -17,6 +18,34 @@ type RecetaResumen struct {
 	ID     int32   `json:"id"`
 	Titulo string  `json:"title"`
 	Imagen *string `json:"image"`
+}
+
+type Receta struct {
+	ID                      int32                `json:"id"`
+	Titulo                  string               `json:"title"`
+	Categoria               string               `json:"category"`
+	Imagen                  *string              `json:"image"`
+	Resumen                 *string              `json:"summary"`
+	PuntuacionSalud         *float64             `json:"healthScore"`
+	Porciones               *int32               `json:"servings"`
+	TiempoPreparacionMin    *int32               `json:"readyInMinutes"`
+	Ingredientes            []Ingrediente        `json:"extendedIngredients"`
+	InstruccionesAnalizadas []GrupoInstrucciones `json:"analyzedInstructions"`
+	Creado                  time.Time            `json:"createdAt"`
+	Actualizado             time.Time            `json:"updatedAt"`
+}
+
+type Ingrediente struct {
+	Original string `json:"original"`
+}
+
+type GrupoInstrucciones struct {
+	Pasos []Paso `json:"steps"`
+}
+
+type Paso struct {
+	Numero int32  `json:"number"`
+	Paso   string `json:"step"`
 }
 
 type FiltroListado struct {
