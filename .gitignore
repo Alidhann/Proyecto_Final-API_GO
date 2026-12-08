@@ -11,12 +11,6 @@ local.properties
 *.test
 *.out
 vendor/
-# --- Node / cliente web ---
-node_modules/
-dist/
-build/
-.vite/
-npm-debug.log*
 # --- Android ---
 *.apk
 *.aab
