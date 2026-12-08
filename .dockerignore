@@ -3,6 +3,5 @@
 .env.*
 !.env.example
 **/*.md
-cliente-web/
 migrations/
 scripts/

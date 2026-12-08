@@ -1,0 +1,26 @@
+package httpapi
+
+import (
+	"net/http"
+
+	"recetas-api/internal/service"
+
+	"github.com/go-chi/chi/v5"
+	"github.com/go-chi/chi/v5/middleware"
+)
+
+func NuevoEnrutador(servicio *service.RecetaService) http.Handler {
+	router := chi.NewRouter()
+	router.Use(middleware.RequestID)
+	router.Use(middlewareRequestID)
+	router.Use(middleware.Logger)
+	router.Use(middleware.Recoverer)
+	router.NotFound(func(w http.ResponseWriter, _ *http.Request) {
+		responderError(w, http.StatusNotFound, "no_encontrado", "La ruta no existe")
+	})
+
+	handler := &recetasHandler{servicio: servicio}
+	router.Get("/salud", handler.salud)
+	router.Get("/api/recetas", handler.listar)
+	return router
+}
