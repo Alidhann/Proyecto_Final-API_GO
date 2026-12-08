@@ -4,6 +4,11 @@ Base en desarrollo: `http://127.0.0.1:8080`
 Base en producción: pendiente; el profesor proporcionará la URL del despliegue en Kubernetes cuando la API esté terminada.
 Formato: JSON UTF-8. Fechas, cuando se incluyan, usan RFC 3339 en UTC.
 
+La conexión a PostgreSQL se configura mediante `DATABASE_URL`, el puerto HTTP
+mediante `PORT` y los orígenes CORS mediante `CORS_ORIGENES` (lista de orígenes
+separados por comas; vacía por defecto). No se incluyen credenciales reales en
+el repositorio; `.env.example` contiene solo valores de muestra.
+
 ## Alcance
 
 La app Android consume tres operaciones de recetas, todas de lectura:
@@ -127,11 +132,12 @@ Las respuestas de error usan este formato:
 }
 ```
 
-Códigos previstos: `no_encontrado`, `parametro_invalido`, `interno`, `metodo_no_permitido`.
+Códigos previstos: `no_encontrado`, `parametro_invalido`, `origen_no_permitido`, `interno`, `metodo_no_permitido`.
 
 - Parámetros o IDs inválidos: 400 y código `parametro_invalido`.
 - Recurso inexistente: 404 y código `no_encontrado`.
 - Método no admitido en una ruta: 405 y código `metodo_no_permitido`.
+- Preflight CORS desde un origen no configurado: 403 y código `origen_no_permitido`.
 - Error inesperado o base de datos no disponible: 500 o 503 y código `interno`.
 
 Todas las respuestas incluyen `X-Request-ID` para identificar la solicitud en los registros.

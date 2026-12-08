@@ -65,7 +65,7 @@ func nuevoFakeRecetaRepo() *fakeRecetaRepo {
 
 func TestListarUsaValoresPredeterminadosYDevuelveFormatoAndroid(t *testing.T) {
 	repo := nuevoFakeRecetaRepo()
-	router := NuevoEnrutador(service.NuevoRecetaService(repo))
+	router := NuevoEnrutador(service.NuevoRecetaService(repo), nil)
 	request := httptest.NewRequest(http.MethodGet, "/api/recetas", nil)
 	response := httptest.NewRecorder()
 
@@ -92,7 +92,7 @@ func TestListarUsaValoresPredeterminadosYDevuelveFormatoAndroid(t *testing.T) {
 
 func TestListarPasaBusquedaYPaginacionAlServicio(t *testing.T) {
 	repo := nuevoFakeRecetaRepo()
-	router := NuevoEnrutador(service.NuevoRecetaService(repo))
+	router := NuevoEnrutador(service.NuevoRecetaService(repo), nil)
 	request := httptest.NewRequest(http.MethodGet, "/api/recetas?q=%20sopa%20&pagina=2&limite=5", nil)
 	response := httptest.NewRecorder()
 
@@ -108,7 +108,7 @@ func TestListarPasaBusquedaYPaginacionAlServicio(t *testing.T) {
 
 func TestListarRechazaPaginaNegativaAntesDelRepositorio(t *testing.T) {
 	repo := nuevoFakeRecetaRepo()
-	router := NuevoEnrutador(service.NuevoRecetaService(repo))
+	router := NuevoEnrutador(service.NuevoRecetaService(repo), nil)
 	request := httptest.NewRequest(http.MethodGet, "/api/recetas?pagina=-1", nil)
 	response := httptest.NewRecorder()
 
@@ -124,7 +124,7 @@ func TestListarRechazaPaginaNegativaAntesDelRepositorio(t *testing.T) {
 
 func TestObtenerDevuelveDetalleY404ParaIDInexistente(t *testing.T) {
 	repo := nuevoFakeRecetaRepo()
-	router := NuevoEnrutador(service.NuevoRecetaService(repo))
+	router := NuevoEnrutador(service.NuevoRecetaService(repo), nil)
 
 	okResponse := httptest.NewRecorder()
 	router.ServeHTTP(okResponse, httptest.NewRequest(http.MethodGet, "/api/recetas/7", nil))
@@ -149,9 +149,31 @@ func TestObtenerDevuelveDetalleY404ParaIDInexistente(t *testing.T) {
 	}
 }
 
+func TestEndpointsDeDetalleYSimilaresValidanIDYExistencia(t *testing.T) {
+	repo := nuevoFakeRecetaRepo()
+	router := NuevoEnrutador(service.NuevoRecetaService(repo), nil)
+
+	for _, ruta := range []string{"/api/recetas/abc", "/api/recetas/abc/similares"} {
+		response := httptest.NewRecorder()
+		router.ServeHTTP(response, httptest.NewRequest(http.MethodGet, ruta, nil))
+		if response.Code != http.StatusBadRequest {
+			t.Errorf("%s status = %d, want %d", ruta, response.Code, http.StatusBadRequest)
+		}
+		if !strings.Contains(response.Body.String(), `"codigo":"parametro_invalido"`) {
+			t.Errorf("%s returned unexpected error: %s", ruta, response.Body.String())
+		}
+	}
+
+	response := httptest.NewRecorder()
+	router.ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/api/recetas/99/similares", nil))
+	if response.Code != http.StatusNotFound {
+		t.Fatalf("missing similar-recipe source status = %d, want %d", response.Code, http.StatusNotFound)
+	}
+}
+
 func TestObtenerSimilaresDevuelveArreglo(t *testing.T) {
 	repo := nuevoFakeRecetaRepo()
-	router := NuevoEnrutador(service.NuevoRecetaService(repo))
+	router := NuevoEnrutador(service.NuevoRecetaService(repo), nil)
 	response := httptest.NewRecorder()
 
 	router.ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/api/recetas/7/similares", nil))
@@ -168,9 +190,45 @@ func TestObtenerSimilaresDevuelveArreglo(t *testing.T) {
 	}
 }
 
+func TestCORSPermiteOrigenConfiguradoYBloqueaPreflightAjeno(t *testing.T) {
+	router := NuevoEnrutador(service.NuevoRecetaService(nuevoFakeRecetaRepo()), []string{"https://cliente.example"})
+
+	respuestaGET := httptest.NewRecorder()
+	requestGET := httptest.NewRequest(http.MethodGet, "/api/recetas", nil)
+	requestGET.Header.Set("Origin", "https://cliente.example")
+	router.ServeHTTP(respuestaGET, requestGET)
+	if respuestaGET.Code != http.StatusOK ||
+		respuestaGET.Header().Get("Access-Control-Allow-Origin") != "https://cliente.example" {
+		t.Fatalf("allowed GET status/header = %d/%q", respuestaGET.Code, respuestaGET.Header().Get("Access-Control-Allow-Origin"))
+	}
+
+	permitido := httptest.NewRecorder()
+	request := httptest.NewRequest(http.MethodOptions, "/api/recetas", nil)
+	request.Header.Set("Origin", "https://cliente.example")
+	request.Header.Set("Access-Control-Request-Method", "GET")
+	router.ServeHTTP(permitido, request)
+	if permitido.Code != http.StatusNoContent {
+		t.Fatalf("allowed preflight status = %d, want %d", permitido.Code, http.StatusNoContent)
+	}
+	if permitido.Header().Get("Access-Control-Allow-Origin") != "https://cliente.example" {
+		t.Fatalf("allowed origin header = %q", permitido.Header().Get("Access-Control-Allow-Origin"))
+	}
+
+	bloqueado := httptest.NewRecorder()
+	request = httptest.NewRequest(http.MethodOptions, "/api/recetas", nil)
+	request.Header.Set("Origin", "https://otro.example")
+	router.ServeHTTP(bloqueado, request)
+	if bloqueado.Code != http.StatusForbidden {
+		t.Fatalf("disallowed preflight status = %d, want %d", bloqueado.Code, http.StatusForbidden)
+	}
+	if !strings.Contains(bloqueado.Body.String(), `"codigo":"origen_no_permitido"`) {
+		t.Fatalf("unexpected CORS error: %s", bloqueado.Body.String())
+	}
+}
+
 func TestMetodoDeEscrituraNoEstaHabilitado(t *testing.T) {
 	repo := nuevoFakeRecetaRepo()
-	router := NuevoEnrutador(service.NuevoRecetaService(repo))
+	router := NuevoEnrutador(service.NuevoRecetaService(repo), nil)
 	response := httptest.NewRecorder()
 
 	router.ServeHTTP(response, httptest.NewRequest(http.MethodPost, "/api/recetas", nil))

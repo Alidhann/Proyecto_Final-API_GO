@@ -3,11 +3,12 @@ package main
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log"
 	"net/http"
-	"os"
 	"time"
 
+	"recetas-api/internal/config"
 	"recetas-api/internal/httpapi"
 	"recetas-api/internal/repository"
 	"recetas-api/internal/service"
@@ -16,13 +17,13 @@ import (
 )
 
 func main() {
-	databaseURL := os.Getenv("DATABASE_URL")
-	if databaseURL == "" {
-		log.Fatal("DATABASE_URL es obligatorio")
+	cfg, err := config.Load()
+	if err != nil {
+		log.Fatal(err)
 	}
 
 	startupContext, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-	pool, err := pgxpool.New(startupContext, databaseURL)
+	pool, err := pgxpool.New(startupContext, cfg.DatabaseURL)
 	if err != nil {
 		cancel()
 		log.Fatalf("crear pool de PostgreSQL: %v", err)
@@ -37,20 +38,15 @@ func main() {
 
 	repo := repository.NuevoRecetaRepoPG(pool)
 	servicio := service.NuevoRecetaService(repo)
-	router := httpapi.NuevoEnrutador(servicio)
-
-	port := os.Getenv("PORT")
-	if port == "" {
-		port = "8080"
-	}
+	router := httpapi.NuevoEnrutador(servicio, cfg.AllowedOrigins)
 
 	server := &http.Server{
-		Addr:              ":" + port,
+		Addr:              fmt.Sprintf(":%d", cfg.Port),
 		Handler:           router,
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 
-	log.Printf("API escuchando en el puerto %s", port)
+	log.Printf("API escuchando en el puerto %d", cfg.Port)
 	if err := server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 		log.Fatalf("iniciar servidor HTTP: %v", err)
 	}

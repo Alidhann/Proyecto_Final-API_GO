@@ -31,14 +31,15 @@ services:
     environment:
       DATABASE_URL: "${DATABASE_URL:?Define DATABASE_URL en .env}"
       PORT: "${API_PORT:-8080}"
+      CORS_ORIGENES: "${CORS_ORIGENES:-}"
     ports:
-      - "127.0.0.1:${API_HOST_PORT:-8080}:8080"
+      - "127.0.0.1:${API_HOST_PORT:-8080}:${API_PORT:-8080}"
     depends_on:
       db:
         condition: service_healthy
     healthcheck:
       test:
-        ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/salud || exit 1"]
+        ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:${API_PORT:-8080}/salud || exit 1"]
       interval: 10s
       timeout: 3s
       retries: 3

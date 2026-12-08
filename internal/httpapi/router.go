@@ -9,10 +9,11 @@ import (
 	"github.com/go-chi/chi/v5/middleware"
 )
 
-func NuevoEnrutador(servicio *service.RecetaService) http.Handler {
+func NuevoEnrutador(servicio *service.RecetaService, origenesPermitidos []string) http.Handler {
 	router := chi.NewRouter()
 	router.Use(middleware.RequestID)
 	router.Use(middlewareRequestID)
+	router.Use(middlewareCORS(origenesPermitidos))
 	router.Use(middleware.Logger)
 	router.Use(middleware.Recoverer)
 	router.NotFound(func(w http.ResponseWriter, _ *http.Request) {
