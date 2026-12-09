@@ -240,3 +240,53 @@ func TestMetodoDeEscrituraNoEstaHabilitado(t *testing.T) {
 		t.Fatalf("wrong error response: %s", response.Body.String())
 	}
 }
+
+func TestRateLimiterAplicaLimitePorIPYResponde429(t *testing.T) {
+	repo := nuevoFakeRecetaRepo()
+	router := NuevoEnrutador(service.NuevoRecetaService(repo), nil)
+
+	for requestNumber := 1; requestNumber <= 11; requestNumber++ {
+		request := httptest.NewRequest(http.MethodGet, "/api/recetas", nil)
+		request.RemoteAddr = "192.0.2.10:12345"
+		response := httptest.NewRecorder()
+		router.ServeHTTP(response, request)
+
+		if requestNumber <= 10 && response.Code != http.StatusOK {
+			t.Fatalf("request %d status = %d, want %d", requestNumber, response.Code, http.StatusOK)
+		}
+		if requestNumber == 11 {
+			if response.Code != http.StatusTooManyRequests {
+				t.Fatalf("request %d status = %d, want %d", requestNumber, response.Code, http.StatusTooManyRequests)
+			}
+			if !strings.Contains(response.Body.String(), `"codigo":"limite_excedido"`) {
+				t.Fatalf("unexpected rate-limit error: %s", response.Body.String())
+			}
+			if response.Header().Get("Retry-After") == "" {
+				t.Fatal("rate-limit response is missing Retry-After")
+			}
+		}
+	}
+}
+
+func TestRateLimiterMantieneCuotaSeparadaPorIP(t *testing.T) {
+	repo := nuevoFakeRecetaRepo()
+	router := NuevoEnrutador(service.NuevoRecetaService(repo), nil)
+
+	for i := 0; i < 10; i++ {
+		request := httptest.NewRequest(http.MethodGet, "/api/recetas", nil)
+		request.RemoteAddr = "192.0.2.11:12345"
+		response := httptest.NewRecorder()
+		router.ServeHTTP(response, request)
+		if response.Code != http.StatusOK {
+			t.Fatalf("first IP request %d status = %d, want %d", i+1, response.Code, http.StatusOK)
+		}
+	}
+
+	request := httptest.NewRequest(http.MethodGet, "/api/recetas", nil)
+	request.RemoteAddr = "192.0.2.12:12345"
+	response := httptest.NewRecorder()
+	router.ServeHTTP(response, request)
+	if response.Code != http.StatusOK {
+		t.Fatalf("second IP status = %d, want %d", response.Code, http.StatusOK)
+	}
+}

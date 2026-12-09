@@ -9,6 +9,12 @@ mediante `PORT` y los orígenes CORS mediante `CORS_ORIGENES` (lista de orígene
 separados por comas; vacía por defecto). No se incluyen credenciales reales en
 el repositorio; `.env.example` contiene solo valores de muestra.
 
+La API debe conectarse con el rol de solo lectura `API_DB_USER`, distinto del
+administrador `POSTGRES_USER`. Compose provisiona sus permisos al iniciar; la
+contraseña de la aplicación se configura mediante `API_DB_PASSWORD` y debe
+coincidir con la credencial de `DATABASE_URL`. En producción, provisiona el rol
+equivalente mediante el gestor de secretos y el proceso de despliegue.
+
 ## Alcance
 
 La app Android consume tres operaciones de recetas, todas de lectura:
@@ -132,12 +138,13 @@ Las respuestas de error usan este formato:
 }
 ```
 
-Códigos previstos: `no_encontrado`, `parametro_invalido`, `origen_no_permitido`, `interno`, `metodo_no_permitido`.
+Códigos previstos: `no_encontrado`, `parametro_invalido`, `origen_no_permitido`, `limite_excedido`, `interno`, `metodo_no_permitido`.
 
 - Parámetros o IDs inválidos: 400 y código `parametro_invalido`.
 - Recurso inexistente: 404 y código `no_encontrado`.
 - Método no admitido en una ruta: 405 y código `metodo_no_permitido`.
 - Preflight CORS desde un origen no configurado: 403 y código `origen_no_permitido`.
+- Exceso de solicitudes por IP: 429 y código `limite_excedido`; se devuelve `Retry-After`.
 - Error inesperado o base de datos no disponible: 500 o 503 y código `interno`.
 
 Todas las respuestas incluyen `X-Request-ID` para identificar la solicitud en los registros.
@@ -150,6 +157,8 @@ Todas las respuestas incluyen `X-Request-ID` para identificar la solicitud en lo
 | `getRecipeDetail(id)` | `GET /api/recetas/{id}` |
 | `getSimilarRecipes(id)` | `GET /api/recetas/{id}/similares` |
 
-El DTO actual de recetas similares expone `imageType` y el mapper construye una URL de Spoonacular a partir del ID. Para eliminar esa dependencia al integrar la API, habrá que actualizar ese DTO y mapper para consumir el campo `image` que devuelve esta API.
+Las recetas similares incluyen `image` como URL opcional. Android debe usar ese
+valor directamente para mostrar la imagen; la API no construye ni descarga
+imágenes de Spoonacular.
 
 La URL pública no se fija en este contrato: se agregará cuando el profesor despliegue la API en Kubernetes.
