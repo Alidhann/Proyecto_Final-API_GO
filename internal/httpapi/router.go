@@ -2,6 +2,7 @@ package httpapi
 
 import (
 	"net/http"
+	"time"
 
 	"recetas-api/internal/service"
 
@@ -16,6 +17,7 @@ func NuevoEnrutador(servicio *service.RecetaService, origenesPermitidos []string
 	router.Use(middlewareCORS(origenesPermitidos))
 	router.Use(middleware.Logger)
 	router.Use(middleware.Recoverer)
+	router.Use(middlewareRateLimit(60, time.Minute, 10))
 	router.NotFound(func(w http.ResponseWriter, _ *http.Request) {
 		responderError(w, http.StatusNotFound, "no_encontrado", "La ruta no existe")
 	})

@@ -23,6 +23,31 @@ services:
       retries: 20
     restart: unless-stopped
 
+  db-permissions:
+    image: postgres:16-alpine
+    environment:
+      PGHOST: db
+      PGPORT: 5432
+      PGDATABASE: "${POSTGRES_DB:?Define POSTGRES_DB en .env}"
+      PGUSER: "${POSTGRES_USER:?Define POSTGRES_USER en .env}"
+      PGPASSWORD: "${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}"
+      API_DB_USER: "${API_DB_USER:?Define API_DB_USER en .env}"
+      API_DB_PASSWORD: "${API_DB_PASSWORD:?Define API_DB_PASSWORD en .env}"
+    volumes:
+      - ./scripts/provision_api_role.sql:/scripts/provision_api_role.sql:ro
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        if [ "$$API_DB_USER" = "$$PGUSER" ]; then
+          echo "API_DB_USER debe ser distinto de POSTGRES_USER" >&2
+          exit 1
+        fi
+        psql -v ON_ERROR_STOP=1 -f /scripts/provision_api_role.sql
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
   api:
     container_name: recetas-api
     build:
@@ -37,6 +62,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      db-permissions:
+        condition: service_completed_successfully
     healthcheck:
       test:
         ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:${API_PORT:-8080}/salud || exit 1"]
