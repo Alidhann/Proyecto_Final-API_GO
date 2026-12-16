@@ -3,16 +3,16 @@ INSERT INTO recetas (
     id, title, category, image, summary, health_score, servings, ready_in_minutes
 )
 VALUES
-    (1, 'Huevos a la mexicana', 'desayuno', NULL, 'Huevos con jitomate, cebolla y chile.', 72.50, 2, 15),
-    (2, 'Avena cremosa con plátano', 'desayuno', NULL, 'Avena caliente endulzada con plátano maduro.', 88.00, 1, 10),
-    (3, 'Ensalada fresca de nopales', 'comida', NULL, 'Nopales con jitomate, cebolla y queso fresco.', 91.00, 2, 25),
-    (4, 'Tacos de pollo al limón', 'cena', NULL, 'Tacos de pollo sazonados con limón y especias.', 79.00, 4, 30),
-    (5, 'Sopa casera de verduras', 'comida', NULL, 'Caldo ligero con verduras de temporada.', 94.00, 4, 35),
-    (6, 'Pasta al pesto de albahaca', 'comida', NULL, 'Pasta con salsa de albahaca, ajo y queso.', 76.50, 3, 25),
-    (7, 'Salmón al horno con limón', 'cena', NULL, 'Filetes de salmón horneados con limón y hierbas.', 89.00, 2, 28),
-    (8, 'Guacamole con pico de gallo', 'snack', NULL, 'Aguacate machacado con jitomate, cebolla y cilantro.', 86.00, 4, 12),
-    (9, 'Arroz con leche y canela', 'postre', NULL, 'Arroz cocido lentamente con leche y canela.', 58.00, 6, 45),
-    (10, 'Hotcakes de avena y canela', 'desayuno', NULL, 'Hotcakes suaves preparados con avena y canela.', 81.00, 4, 22)
+    (1, 'Huevos a la mexicana', 'desayuno', 'https://res.cloudinary.com/l7nasebo/image/upload/v1796714229/Huevos-a-la-Mexicana-.webp', 'Huevos con jitomate, cebolla y chile.', 72.50, 2, 15),
+    (2, 'Avena cremosa con plátano', 'desayuno', 'https://res.cloudinary.com/l7nasebo/image/upload/v1796715466/avena-con-platano.webp', 'Avena caliente endulzada con plátano maduro.', 88.00, 1, 10),
+    (3, 'Ensalada fresca de nopales', 'comida', 'https://res.cloudinary.com/l7nasebo/image/upload/v1796716211/receta-de-ensalada-de-nopales.webp', 'Nopales con jitomate, cebolla y queso fresco.', 91.00, 2, 25),
+    (4, 'Tacos de pollo al limón', 'cena', 'https://res.cloudinary.com/l7nasebo/image/upload/v1796716550/tacos-de-pollo-receta.jpg', 'Tacos de pollo sazonados con limón y especias.', 79.00, 4, 30),
+    (5, 'Sopa casera de verduras', 'comida', 'https://res.cloudinary.com/l7nasebo/image/upload/v1796716837/sopa-de-verduras-receta.webp', 'Caldo ligero con verduras de temporada.', 94.00, 4, 35),
+    (6, 'Pasta al pesto de albahaca', 'comida', 'https://res.cloudinary.com/l7nasebo/image/upload/v1796717034/pasta-pesto-receta.jpg', 'Pasta con salsa de albahaca, ajo y queso.', 76.50, 3, 25),
+    (7, 'Salmón al horno con limón', 'cena', 'https://res.cloudinary.com/l7nasebo/image/upload/v1796717221/salmon-al-horno-con-limon.jpg', 'Filetes de salmón horneados con limón y hierbas.', 89.00, 2, 28),
+    (8, 'Guacamole con pico de gallo', 'snack', 'https://res.cloudinary.com/l7nasebo/image/upload/v1796717392/guacamole-con-pico-de-gallo.webp', 'Aguacate machacado con jitomate, cebolla y cilantro.', 86.00, 4, 12),
+    (9, 'Arroz con leche y canela', 'postre', 'https://res.cloudinary.com/l7nasebo/image/upload/v1796717746/arroz-con-leche-canela.webp', 'Arroz cocido lentamente con leche y canela.', 58.00, 6, 45),
+    (10, 'Hotcakes de avena y canela', 'desayuno', 'https://res.cloudinary.com/l7nasebo/image/upload/v1796718004/hot-cakes-con-avena.jpg', 'Hotcakes suaves preparados con avena y canela.', 81.00, 4, 22)
 ON CONFLICT (id) DO NOTHING;
 
 SELECT setval(
